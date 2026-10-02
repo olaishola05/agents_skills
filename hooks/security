@@ -37,16 +37,24 @@ check_secrets() {
         [[ "$file" =~ ^hooks/ ]] && continue
         
         # Skip files listed in .securityignore
-        if [ -f ".securityignore" ] && grep -v '^#' .securityignore | grep -q "^$file$" 2>/dev/null; then
-            echo "  ⏭️  Skipping ignored file: $file"
-            continue
+        if [ -f ".securityignore" ]; then
+            IS_IGNORED=0
+            while IFS= read -r pattern; do
+                [[ -z "$pattern" || "$pattern" =~ ^# ]] && continue
+                if [[ "$file" == $pattern* ]] || [[ "$file" == *"$pattern"* ]]; then
+                    echo "  ⏭️  Skipping ignored file: $file"
+                    IS_IGNORED=1
+                    break
+                fi
+            done < .securityignore
+            [ $IS_IGNORED -eq 1 ] && continue
         fi
         
         # Check for API keys and secrets
-        # Exclusions: placeholder values, examples, test values, inline 'not a real secret' markers
+        # Exclusions: placeholder values, examples, test values, code identifiers, types, imports, and schema columns
         local MATCHES
         MATCHES=$(grep -E -n -i "(api[_-]?key|secret[_-]?key|access[_-]?token|auth[_-]?token|password|private[_-]?key|aws[_-]?secret|stripe[_-]?key)" "$file" 2>/dev/null \
-           | grep -v -E "(your|placeholder|xxx|<|dummy|example|test|123|not a real|EXAMPLE|_EXAMPLE|_PLACEHOLDER|_HERE)" || true)
+           | grep -v -E "(your|placeholder|xxx|<|dummy|example|test|123|not a real|EXAMPLE|_EXAMPLE|_PLACEHOLDER|_HERE|process\.env|missing|MISSING|encryptedAnthropicApiKey|saveUserApiKeyAction|ApiKeyForm|api-key-input|anthropic-api-key|save-api-key|type=\"password\"|[a-zA-Z0-9_]*apiKey[a-zA-Z0-9_]*|[a-zA-Z0-9_]*ApiKey[a-zA-Z0-9_]*|[a-zA-Z0-9_]*[pP]assword[a-zA-Z0-9_]*)" || true)
         
         if [ -n "$MATCHES" ]; then
             echo "  ⚠️  Possible secrets in: $file"

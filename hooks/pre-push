@@ -41,12 +41,20 @@ echo "✅ Phase 4 sign-off verified for commit $SIGNED_COMMIT"
 # Step 1: Run security checks first
 echo ""
 echo "=== Security Check ==="
-./hooks/security || { echo "❌ Security check failed"; exit 1; }
+
+# Check local ./hooks first, otherwise fall back to the central config path
+if [[ -d "./hooks" ]]; then
+  HOOKS_DIR="./hooks"
+else
+  HOOKS_DIR="$HOME/.config/agents_skills/hooks"
+fi
+
+"$HOOKS_DIR/security" || { echo "❌ Security check failed"; exit 1; }
 
 # Step 2: Run validation
 echo ""
 echo "=== Validation ==="
-./hooks/pre-commit --build || { echo "❌ Validation failed"; exit 1; }
+"$HOOKS_DIR/pre-commit" --build || { echo "❌ Validation failed"; exit 1; }
 
 echo ""
 echo "✅ All pre-push checks passed!"
