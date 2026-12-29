@@ -177,11 +177,13 @@ fi
 
 # ── 7. Add .gitignore entry if not already there ─────────────
 GITIGNORE="$PROJECT_DIR/.gitignore"
+[ -f "$GITIGNORE" ] || touch "$GITIGNORE"
 if [ -f "$GITIGNORE" ]; then
   if ! grep -q "^agents$" "$GITIGNORE" 2>/dev/null; then
     echo "" >> "$GITIGNORE"
     echo "# agents_skills symlinks (point to ~/.config/agents_skills/)" >> "$GITIGNORE"
     echo "# Remove these lines if you WANT to commit the symlinks" >> "$GITIGNORE"
+    printf '%s\n' agents hooks skills slash-commands >> "$GITIGNORE"
     ok ".gitignore: symlink entries added (agents, hooks, skills, slash-commands)"
   else
     warn ".gitignore: symlink entries already present"
