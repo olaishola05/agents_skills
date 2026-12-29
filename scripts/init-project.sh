@@ -100,6 +100,7 @@ Any AI agent operating in this repository MUST follow the procedures defined in 
    - **DO NOT run global test suites or execute `./hooks/pre-commit` inside the agent environment.**
    - Run ONLY the specific test file: `npx vitest run path/to/file.test.ts`
    - Tell the user to run `./hooks/pre-commit` locally before committing.
+   - Exception: during `/agent-loop`, follow `agents/agent-loop.md`. Full checks and commits go through `~/.config/agents_skills/scripts/loop-check.sh`, which keeps the output out of the conversation. Never push, merge or sign off.
 4. **Quality Gate (Phase 4 - AI Assist Only):**
    - **DO NOT execute `./hooks/phase4` inside the agent environment.**
    - Perform your single-pass review textually: code smells (Clean Code + GoF), senior engineer review, JSDoc for new functions.

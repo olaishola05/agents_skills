@@ -16,6 +16,8 @@ This workflow is optimized to conserve AI conversation tokens. The single bigges
 **Rule:** After every Green (passing targeted test), the AI **stops** and tells the user:
 > "Please run `./hooks/pre-commit` locally before committing."
 
+**Exception:** during `/agent-loop`, the AI may run `~/.config/agents_skills/scripts/loop-check.sh`. It runs the full suite but writes the output to a file and prints one line per check, so the tokens stay safe.
+
 The git hooks enforce the full quality gate automatically on the user's machine.
 
 ---
@@ -54,6 +56,7 @@ All init commands support `--prd` to create PRD → Plan → Scaffold:
 ## Special Behaviors
 
 - **agent-code**: Automatically calls `agent-tdd` with user notification before proceeding
+- **agent-loop**: Repeats build, check and independent review until the phase is done or the round limit is hit. Never pushes or merges
 - **frontend-design skill**: Uses 47 company design systems from `https://github.com/olaishola05/awesome-design-md`
 - **fix.md**: Auto-applies fixes, verifies with tests, rollback on failure
 - **clean.md**: Removes logs/comments (no test verification)

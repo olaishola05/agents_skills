@@ -9,6 +9,7 @@ AI agents for code generation, testing, and review.
 | `agent-code` | Generate code with automatic TDD |
 | `agent-tdd` | Test-driven development |
 | `agent-review` | Code review with checklist |
+| `agent-loop` | Build, check, independent review, fix, repeat until the phase is done |
 
 ---
 
@@ -57,6 +58,23 @@ Test-driven development agent.
 ```
 /agent-tdd add login tests
 /agent-tdd create user model tests
+```
+
+### agent-loop
+
+Takes a whole phase to a proven finish.
+
+**Workflow:**
+1. Agree tasks and acceptance criteria, then "Go"
+2. Build each task with agent-code
+3. `scripts/loop-check.sh` runs the full checks quietly
+4. A fresh sub-agent reviews against the criteria
+5. Fix blockers and repeat, 5 rounds max
+6. Stops for the user. Never pushes or merges
+
+```
+/agent-loop ./plans/onboarding.md
+/agent-loop ./plans/onboarding.md --max 3
 ```
 
 ### agent-review

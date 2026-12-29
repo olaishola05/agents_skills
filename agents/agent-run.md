@@ -59,6 +59,8 @@ When all tasks are finished, print a success summary:
 - Status: Ready for review.
 ```
 
+To have the phase checked, reviewed and fixed until it is done, use `/agent-loop` instead.
+
 ## Best Practices
 - Never execute tasks out of order. Task 2 assumes Task 1 is committed.
 - Keep output concise during the loop so the chat window doesn't get flooded. Focus on test passing and git commit hashes.

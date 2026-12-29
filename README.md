@@ -5,6 +5,7 @@ Personal development system with reusable slash commands, agents, and automated 
 > ⚠️ **TOKEN SAFETY:** AI agents must **never** run `./hooks/pre-commit` or `pnpm run test` inside their terminal.
 > Always run only the targeted test file: `npx vitest run path/to/file.test.ts`
 > The full quality sweep runs on **your machine** automatically via the git hooks.
+> One exception: `/agent-loop` uses `scripts/loop-check.sh`, which runs the sweep with its output sent to a file.
 
 ---
 
@@ -50,7 +51,9 @@ This single command:
 ```
 agents_skills/
 ├── scripts/            # Project scaffolding scripts
-│   └── init-project.sh     ← Run in any new project
+│   ├── init-project.sh     ← Run in any new project
+│   ├── loop-check.sh       ← Referee for /agent-loop (quiet checks, round limit, finish line)
+│   └── test-loop-check.sh  ← Self-test for the referee
 ├── slash-commands/     # Reusable slash commands (21 files)
 │   ├── init-project.md     ← Wire new project into workflow
 │   ├── init-api.md
@@ -59,7 +62,7 @@ agents_skills/
 │   ├── init-rails.md
 │   └── ...
 ├── skills/             # Specialized AI workflows (5 files)
-├── agents/             # AI agents for TDD + code + review (6 files)
+├── agents/             # AI agents for TDD + code + review (7 files)
 ├── hooks/              # Local quality gates (run on your machine)
 │   ├── pre-commit          ← lint → typecheck → all tests
 │   ├── pre-push            ← security → pre-commit
@@ -198,6 +201,7 @@ Building with Stripe design system...
 | `agent-review` | Senior engineer code review checklist |
 | `agent-smell` | Clean Code + GoF pattern analysis |
 | `agent-run` | Execute commands with validation |
+| `agent-loop` | Build a phase, check, independent review, fix, repeat until done (never pushes) |
 
 ---
 
