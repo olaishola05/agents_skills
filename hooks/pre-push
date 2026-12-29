@@ -26,12 +26,12 @@ BASE=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed "s@^refs/remo
 [ -z "$BASE" ] && BASE="origin/main"
 git rev-parse "$BASE" >/dev/null 2>&1 || BASE="main"
 
-# Check signed commit exists in this push range
-if ! git log --format="%H" "$BASE"..HEAD 2>/dev/null | grep -q "^$SIGNED_COMMIT" && \
-   ! git log --format="%h" "$BASE"..HEAD 2>/dev/null | grep -q "^$SIGNED_COMMIT"; then
-  echo "❌ Push blocked. Sign-off is for commit $SIGNED_COMMIT"
-  echo "   but that commit is not in this push range."
-  echo "   New commits exist since Phase 4 was last run."
+# The sign-off must cover the code being pushed. The only change allowed
+# after the signed commit is the sign-off file itself.
+if [ -z "$SIGNED_COMMIT" ] || \
+   ! git merge-base --is-ancestor "$SIGNED_COMMIT" HEAD 2>/dev/null || \
+   ! git diff --quiet "$SIGNED_COMMIT" HEAD -- . ':(exclude).phase4-signoff'; then
+  echo "❌ Push blocked. The sign-off (${SIGNED_COMMIT:-none}) does not cover the latest code."
   echo "   Run ./hooks/phase4 then ./hooks/phase4 --sign-off again."
   exit 1
 fi
