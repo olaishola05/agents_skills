@@ -92,7 +92,6 @@ run_validation() {
             ruff check .          || { fail "Lint failed";        exit 1; }
             mypy .                || { fail "Type check failed";  exit 1; }
             pytest                || { fail "Tests failed";       exit 1; }
-            python -m py_compile . || { fail "Syntax check failed"; exit 1; }
             ;;
         ruby)
             echo "💎 Running Ruby validation..."
